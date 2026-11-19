@@ -1,0 +1,5 @@
+config.php
+ANTEPRIMA_non_caricare/anteprima.html
+__pycache__/
+inc/errori.log
+inc/avvisi.json
