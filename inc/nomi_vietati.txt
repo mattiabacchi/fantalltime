@@ -1,0 +1,211 @@
+# Elenco del filtro dei nomi utente (lo legge inc/filtro_nomi.php, e l'anteprima).
+# Una parola per riga, minuscola e senza accenti. Le righe che cominciano con # sono commenti.
+# Dopo una modifica: rifare la prova con prova_filtro.php (zero calciatori bloccati) e rigenerare l'anteprima.
+
+[dentro]
+# Parole lunghe e inequivocabili: vietate anche se sono DENTRO il nome (es. "ilcazzone").
+# Si cercano con le lettere doppie schiacciate: "cazzzzo" e "cazzo" diventano tutte e due "cazo".
+# Si cercano anche a cavallo tra due parole ("porco dio"): per questo "Luca Zola" viene bloccato ("lu-CAZO-la").
+# Scelta di Mattia del 3 dicembre 2026: va bene così, meglio un nome innocente bloccato che uno brutto in diretta.
+cazzo
+minchia
+stronzo
+stronza
+puttana
+mignotta
+zoccola
+zoccole
+bastardo
+bastarda
+coglione
+cogliona
+fanculo
+inculare
+inculato
+frocio
+froci
+# insulti omofobi: si scrive la radice, così vale anche il plurale (ricchione e ricchioni, culattone e culattoni)
+ricchion
+recchion
+culatton
+pompino
+sborra
+merda
+# bestemmie: si cercano anche con gli spazi in mezzo ("porco dio"); "diocan" prende anche "diocane"
+porcodio
+diocan
+dioporco
+diobestia
+dioboia
+diomaiale
+dioladro
+dioinfame
+dioserpente
+# cristo, madonna e gesu vietati ovunque nel nome (scelta di Mattia del 3 dicembre 2026): prendono anche
+# "porco cristo", "porcamadonna" e le storpiature come "porcccio cristo". Si perdono Cristoforo e il calciatore Cristo.
+cristo
+madonna
+gesu
+hitler
+nazista
+nazisti
+pedofilo
+stupro
+stupratore
+mongoloide
+handicappato
+vagina
+segaiolo
+succhiamelo
+sucamelo
+fuck
+bitch
+whore
+asshole
+porno
+# aggiunte del 3 dicembre 2026 (gruppi B e D della prova sulle parole borderline, scelta di Mattia)
+gnocca
+tettona
+chiappe
+pisello
+scopare
+scopata
+trombare
+trombata
+rompipalle
+fascist
+# aggiunte del 3 dicembre 2026 dalle liste trovate sul web (LDNOOBW e Wikipedia), scelta di Mattia:
+# gruppo 1, volgari e sessuali
+baldracca
+bagascia
+bagassa
+battona
+bocchino
+bocchinara
+chiavare
+chiavata
+ditalino
+fottere
+fottersi
+fottiti
+fregna
+patonza
+sticchio
+nerchia
+sveltina
+sverginare
+pecorina
+arrapato
+arrapare
+arrapante
+slinguare
+slinguata
+ciulare
+sgrillettare
+scappellare
+puppami
+succhiami
+succhione
+zoccaro
+smandrappata
+# gruppo 2, insulti omofobi dialettali
+froscio
+arruso
+arrusa
+bucaiolo
+bucaiola
+culattina
+# gruppo 3, derivati delle parole già vietate (solo queste parole, non le radici)
+cazzata
+cazzate
+cazzimma
+cazzeggio
+cazzeggiare
+incazzarsi
+incazzato
+incazzatura
+cazzuto
+scazzare
+scazzato
+coglioni
+incoglionirsi
+rincoglionire
+rincoglionito
+rompicoglioni
+scassacoglioni
+merdoso
+merduso
+minchione
+puttaniere
+puttanella
+puttane
+sborrone
+segone
+inculati
+incularsi
+pompinaro
+pompinara
+spompinare
+leccaculo
+figone
+sditalinare
+
+[intere]
+# Parole corte o ambigue: vietate solo se sono TUTTO il nome o una parola intera del nome.
+# Così passano Cassano, Albano, Magnifica, Troiani, Nazionale, Zuniga, Goldaniga (il "problema di Scunthorpe").
+# Qui le lettere doppie NON si schiacciano, se no "anno" diventerebbe "ano" e "penne" diventerebbe "pene".
+culo
+ano
+fica
+figa
+topa
+pene
+troia
+troie
+suca
+negro
+negri
+nigger
+nigga
+nazi
+duce
+# dio solo come parola intera (scelta di Mattia del 3 dicembre 2026): ovunque bloccherebbe Claudio, Stadio, Di Gaudio.
+# Le bestemmie attaccate ("porcodio", "ildiocane") le prende la sezione [dentro].
+dio
+# mussolini blocca anche il calciatore Floriani Mussolini (Lazio): scelta di Mattia del 3 dicembre 2026, "le live su TikTok devono essere pulite"
+mussolini
+isis
+cunt
+dick
+shit
+terrone
+polentone
+# aggiunte del 3 dicembre 2026 (gruppi B e D); zingaro solo intero, se no si blocca Zingaretti
+tette
+zinne
+sega
+seghe
+finocchio
+finocchi
+# checca blocca anche il diminutivo toscano di Francesca: accettato ("meglio un nome in meno")
+checca
+busone
+cagna
+maiala
+zingaro
+zingara
+zingari
+zingare
+# aggiunte del 3 dicembre 2026 dalle liste del web (gruppo 1), corte: solo intere
+potta
+sorca
+mussa
+goldone
+ingoio
+
+[eccezioni]
+# Nomi innocenti che contengono per caso una parola della sezione [dentro]: si tolgono dal nome prima del controllo.
+# Si scrivono come nella sezione [dentro] (minuscoli, senza accenti); le lettere doppie si schiacciano da sole.
+cazorla
+# Tatarusanu (portiere del Milan) contiene "arrusa" (insulto siciliano): aggiunto il 3 dicembre 2026
+tatarusanu

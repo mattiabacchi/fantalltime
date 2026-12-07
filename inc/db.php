@@ -121,6 +121,10 @@ function crea_tabelle(): void
         // chi si registra arrivando dal link di una sfida: solo per la statistica in admin (gli utenti di prima restano a 0)
         db()->exec('ALTER TABLE utenti ADD COLUMN da_sfida TINYINT(1) NOT NULL DEFAULT 0 AFTER dispositivo_hash');
     }
+    if (!db()->query("SHOW COLUMNS FROM utenti LIKE 'campo'")->fetch()) {
+        // campo scelto dal giocatore: tutti partono dal campo verde di sempre (stadium)
+        db()->exec("ALTER TABLE utenti ADD COLUMN campo VARCHAR(10) NOT NULL DEFAULT 'stadium' AFTER da_sfida");
+    }
 }
 
 // Giocatori attivi adesso: utenti diversi che hanno iniziato o finito una partita negli ultimi 5 minuti

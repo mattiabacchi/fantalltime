@@ -1,0 +1,459 @@
+/* La grafica del gioco (prima stava dentro index.php).
+   La carica index.php con un link nella testa della pagina: è un file fermo, che il telefono può tenere in memoria. */
+  /* ===== Grafica "notte allo stadio" con figurine ===== */
+  :root {
+    --bg: #070b16; --bg2: #0b1222; --surf: #121b30; --surf2: #17223b; --line: rgba(255, 255, 255, .09);
+    --text: #eef2f8; --muted: #8d9bb5; --gold: #f7c948; --pink: #ff2e93; --gold2: #e3a520; --sky: #7dd3fc; --rose: #fb7185;
+    --P: #f59e0b; --D: #10b981; --C: #38bdf8; --A: #f43f5e;
+    /* le due strisce del campo: verdi (Stadium) finché il JS non mette quelle del campo scelto (CAMPI, applicaCampo) */
+    --erba1: #208042; --erba2: #1b7139;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body { font-family: var(--body); color: var(--text); min-height: 100vh; -webkit-tap-highlight-color: transparent;
+    background:
+      radial-gradient(55% 35% at 12% -6%, rgba(255, 255, 255, .13), transparent 70%),
+      radial-gradient(55% 35% at 88% -6%, rgba(255, 255, 255, .13), transparent 70%),
+      radial-gradient(80% 50% at 50% 110%, rgba(31, 122, 61, .18), transparent 70%),
+      linear-gradient(180deg, #0d1629 0%, var(--bg) 55%); background-repeat: no-repeat; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  /* in basso si lascia libero lo spazio della barretta dell'iPhone, quando il gioco è aperto come app a tutto schermo */
+  .app { max-width: 430px; margin: 0 auto; min-height: 100vh; padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Intestazione */
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 30px;
+    letter-spacing: .5px; line-height: 1; }
+  h1 .marchio span { color: var(--gold); text-shadow: 0 0 14px rgba(247, 201, 72, .35); }
+  .sotto { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; row-gap: 4px; margin-top: 5px; }
+  .sotto .info { margin-left: 4px; padding: 1px 7px; font-size: 11px; }
+  .info { margin-left: 6px; padding: 4px 9px; border: 1px solid rgba(125, 211, 252, .5); border-radius: 999px;
+    background: rgba(125, 211, 252, .06); color: var(--sky); font: 600 12px var(--body); vertical-align: middle;
+    text-transform: none; letter-spacing: 0; }
+  .info.aperto { background: var(--sky); color: var(--bg); }
+  .hello { font-size: 12px; color: var(--muted); }
+  .hello:empty { display: none; }
+  .hello:empty + .info { margin-left: 0; }
+  .total { text-align: right; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .total b { display: block; font: 800 italic 32px/1 var(--display); color: var(--gold); letter-spacing: .5px;
+    text-shadow: 0 0 18px rgba(247, 201, 72, .35); }
+  .total small { display: block; margin-top: 3px; font-size: 10px; letter-spacing: 0; text-transform: none; color: var(--gold); }
+  .total small:empty { display: none; }
+
+  /* Superfici */
+  .card { margin-top: 18px; padding: 20px 16px; border-radius: 20px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(25, 36, 62, .92), rgba(15, 23, 41, .92));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+  .card h2 { font: 800 italic 28px/1.05 var(--display); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .card h2 span { color: var(--gold); }
+  .card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+  .card input { width: 100%; padding: 15px 14px; font-size: 16px; color: var(--text); border-radius: 14px;
+    border: 1px solid var(--line); background: var(--bg2); outline: none; }
+  .card input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(247, 201, 72, .15); }
+
+  /* Pulsanti */
+  button.main { width: 100%; margin-top: 14px; padding: 15px; border: 0; border-radius: 16px; color: #1c1405;
+    font: 800 italic 22px/1 var(--display); text-transform: uppercase; letter-spacing: .8px;
+    background: linear-gradient(180deg, #ffe07a 0%, var(--gold) 45%, var(--gold2) 100%);
+    box-shadow: 0 10px 26px rgba(247, 201, 72, .28), inset 0 1px 0 rgba(255, 255, 255, .6);
+    transition: transform .08s, filter .2s; }
+  button.main:active { transform: scale(.98); }
+  button.main:disabled { filter: grayscale(.7); opacity: .45; box-shadow: none; }
+  button.link { width: 100%; margin-top: 10px; padding: 10px; background: none; border: 0; color: var(--sky); font-size: 15px; font-weight: 600; }
+
+  /* Regole */
+  .regole { margin-bottom: 16px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(7, 11, 22, .6); }
+  .regole p { margin-bottom: 8px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .regole .claim { font: 800 italic 21px/1.1 var(--display); text-transform: uppercase; color: var(--gold); letter-spacing: .3px; }
+  .regole p b { color: var(--text); }
+  .regole ul { list-style: none; display: flex; gap: 6px; margin: -2px 0 10px; }
+  .regole li { flex: 1; padding: 6px 4px; border-radius: 10px; background: var(--surf2); border: 1px solid var(--line);
+    font: 800 italic 17px/1 var(--display); color: var(--gold); text-align: center; }
+  .regole li small { font: 500 11px var(--body); color: var(--muted); }
+  #regoleTendina { margin-bottom: 14px; }
+  /* I 3 passi del gioco, nella schermata di registrazione */
+  .passi { margin: 4px 0 8px; }
+  .passi div { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .passi div:first-child { border-top: 0; }
+  .passi i { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--surf2); border: 1px solid var(--line); font-size: 21px; font-style: normal; }
+  .passi span { font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .passi b { display: block; font: 800 italic 19px/1.1 var(--display); text-transform: uppercase; letter-spacing: .3px; color: var(--text); }
+
+  /* Campo */
+  .pitch { position: relative; aspect-ratio: 2/3; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14);
+    background:
+      radial-gradient(110% 55% at 50% -8%, rgba(255, 255, 255, .16), transparent 65%),
+      radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .35)),
+      repeating-linear-gradient(180deg, var(--erba1) 0 8.333%, var(--erba2) 8.333% 16.666%);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .45); }
+  .pitch::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid rgba(255, 255, 255, .35); }
+  .pitch::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border: 2px solid rgba(255, 255, 255, .35); border-radius: 50%; }
+  .box { position: absolute; left: 24%; right: 24%; height: 12%; border: 2px solid rgba(255, 255, 255, .35); }
+  .box.top { top: -2px; } .box.bottom { bottom: -2px; }
+
+  /* Giocatori sul campo: maglia con la FM, nome, ruolo + annata + MV */
+  .slot { position: absolute; transform: translate(-50%, -50%); width: 18.5%; z-index: 1; }
+  .fig-maglia { display: block; width: 44px; height: 37px; margin: 2px auto 0; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+  @keyframes entraFig { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+
+
+  .gioc { text-align: center; }
+  .gioc .fig-maglia { width: 56px; height: 48px; margin: 0 auto 1px; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); }
+  .gioc.nuova { animation: entraFig .4s ease-out; }
+  .gioc-nome { display: inline-block; max-width: 100%; padding: 1px 5px; border-radius: 5px; background: rgba(7, 11, 22, .85);
+    font: 700 11px/1.3 var(--display); text-transform: uppercase; letter-spacing: .2px; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+  .gioc-info { margin-top: 1px; font: 600 9.5px/1.2 var(--display); color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .gioc-info .r { display: inline-block; padding: 0 3px; border-radius: 3px; font-weight: 800; text-shadow: none; }
+  .gioc-info .r.P { background: var(--P); } .gioc-info .r.D { background: var(--D); }
+  .gioc-info .r.C { background: var(--C); } .gioc-info .r.A { background: var(--A); }
+
+  /* Cambia nome utente (sotto i moduli) */
+  #sceltaModulo .pillole { margin-top: 8px; gap: 8px; }
+  #sceltaModulo .pill { padding: 9px 13px; font-size: 14px; white-space: nowrap; } /* due pulsanti su una riga anche sui telefoni stretti */
+  #esciBtn { margin-top: 6px; font-size: 13px; color: var(--muted); text-decoration: underline; }
+  /* Campo scelto (sotto le carte dei moduli): la riga "Campo: Stadium" e, toccandola, i 4 campi da scegliere */
+  #campoBtn { display: block; margin: 12px auto 0; padding: 4px 8px; border: 0; background: none;
+    color: var(--muted); font: 600 13px var(--body); }
+  #campoBtn b { color: var(--text); }
+  .pallino-campo { display: inline-block; width: 12px; height: 12px; margin: 0 4px; border-radius: 50%; vertical-align: -1px;
+    border: 1px solid rgba(255, 255, 255, .4); background: repeating-linear-gradient(180deg, var(--c1) 0 25%, var(--c2) 25% 50%); }
+  .campi { display: flex; justify-content: center; gap: 6px; margin-top: 8px; padding: 8px 4px; border-radius: 14px;
+    background: #05080f; border: 1px solid var(--line); }
+  .campi button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 62px; padding: 6px 7px 5px;
+    border-radius: 12px; border: 1px solid transparent; background: none; color: var(--muted); font: 600 11px var(--body); }
+  .campi .pallino-campo { width: 24px; height: 24px; margin: 0; border: 2px solid rgba(255, 255, 255, .25); }
+  .campi button.on { color: var(--text); border-color: rgba(247, 201, 72, .6); background: rgba(247, 201, 72, .1); }
+  .campi button.on .pallino-campo { border-color: var(--gold); box-shadow: 0 0 8px rgba(247, 201, 72, .5); }
+  /* Installa l'app: tasto sotto i moduli e riquadro con i passi da fare */
+  #installaBtn { margin-top: 12px; }
+  .installa { margin: 2px 0 6px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(125, 211, 252, .35);
+    background: rgba(125, 211, 252, .07); }
+  .card .installa p { margin-bottom: 6px; color: var(--text); font-size: 14px; }
+  .card .installa p:last-child { margin-bottom: 0; color: var(--muted); font-size: 12px; }
+  .conferma { margin-top: 12px; padding: 14px; border-radius: 16px; border: 1px solid rgba(251, 113, 133, .35);
+    background: rgba(251, 113, 133, .08); }
+  .conferma p { margin-bottom: 10px; color: var(--text); font-size: 14px; }
+  .conferma button.main { margin-top: 0; padding: 12px; font-size: 18px; }
+
+  /* Calcolatore difesa */
+  .modbar { margin-bottom: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surf);
+    font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .modbar b { font: 800 italic 20px var(--display); color: var(--gold); }
+  .modbar small { display: block; font-size: 11px; color: var(--muted); }
+
+  /* Capitano: riga sotto il calcolatore, interruttore sopra la lista, bollino sui giocatori, fascia sulla maglia */
+  .capbar { margin: -4px 0 12px; }
+  .capbar.nessuno b { font-size: 15px; color: var(--muted); }
+  .cap-toggle { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px;
+    border: 1px dashed rgba(247, 201, 72, .55); background: rgba(247, 201, 72, .06); color: var(--text); font-size: 14px;
+    font-weight: 600; text-align: left; }
+  .cap-toggle .sw { flex-shrink: 0; width: 38px; height: 22px; border-radius: 999px; background: #33405c; position: relative;
+    transition: background .2s; }
+  .cap-toggle .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; transition: transform .2s; }
+  .cap-toggle.on { border-style: solid; border-color: var(--gold); background: rgba(247, 201, 72, .16); }
+  .cap-toggle.on .sw { background: var(--gold); }
+  .cap-toggle.on .sw::after { transform: translateX(16px); }
+  .cap-toggle small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .cap-toggle:disabled { opacity: 1; }
+  .player .cb { padding: 1px 5px; border-radius: 6px; background: var(--gold); color: #1c1405; font: 800 italic 13px var(--display); }
+  .cap-on .player:not(:disabled) { border-color: rgba(247, 201, 72, .45); }
+  .gioc { position: relative; }
+  /* Top 11: gli 11 della squadra ideale, cerchiati di rosa acceso (solo riconoscimento, nessun punto) */
+  .rosa11 { color: var(--pink) !important; }
+  .player.top11 { position: relative; border-color: #ff4aa3;
+    box-shadow: 0 0 6px rgba(255, 46, 147, .55), inset 0 0 14px rgba(255, 46, 147, .14); }
+  /* nella lista l'alone tremola come una fiamma (solo se il giocatore si può scegliere); sul campo resta fermo */
+  .player.top11:not(:disabled)::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 11px 1px #ff2e93, 0 0 3px 0 #ff7fc0; animation: fiamma 4.2s ease-in-out infinite; }
+  @keyframes fiamma { 0%, 100% { opacity: .5; transform: scale(1); } 24% { opacity: 1; transform: scale(1.002, 1.012); }
+    43% { opacity: .7; transform: scale(1.001, 1.004); } 62% { opacity: .95; transform: scale(1.002, 1.014); }
+    82% { opacity: .55; transform: scale(1); } }
+  /* lampo rosa una volta sola quando un Top 11 entra in campo */
+  .gioc.nuova.top11 .fig-maglia { animation: lampoRosa 1.3s ease-out; }
+  @keyframes lampoRosa { 0% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .95)) drop-shadow(0 0 34px rgba(255, 46, 147, 1))
+    drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); } }
+  .t11 { flex-shrink: 0; padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(255, 125, 190, .75); background: rgba(255, 46, 147, .16);
+    color: #ff9ccb; font: 800 italic 12px var(--display); letter-spacing: .4px; white-space: nowrap; box-shadow: 0 0 9px rgba(255, 46, 147, .55); }
+  .gioc.top11 .fig-maglia { filter: drop-shadow(0 0 4px rgba(255, 150, 205, 1)) drop-shadow(0 0 11px rgba(255, 120, 190, .9))
+    drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); }
+  .gioc.top11 .gioc-nome { position: relative; background: #070b16; }
+  .fascia { position: absolute; top: -3px; left: calc(50% + 14px); width: 16px; height: 16px; border-radius: 50%; display: grid;
+    place-items: center; background: var(--gold); color: #1c1405; font: 800 11px/1 var(--display); border: 1.5px solid #1c1405;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+
+  /* Tabellone dello spin */
+  .respin-info { margin: 16px auto 0; width: max-content; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surf); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .estrazione { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 10px; }
+  .estrazione > div { padding: 10px 10px 12px; border-radius: 16px; text-align: center; background: #05080f;
+    border: 1px solid rgba(247, 201, 72, .22); box-shadow: inset 0 0 22px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .4); }
+  .estrazione small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--muted); }
+  .estrazione b { display: block; font: 800 italic 28px/1.15 var(--display); color: var(--gold); text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 14px rgba(247, 201, 72, .45); }
+  .estrazione .gira b { color: #fff; opacity: .75; text-shadow: none; }
+  .estrazione .fermo { animation: lampo .5s; }
+  @keyframes lampo { from { background: rgba(247, 201, 72, .35); } }
+  .respin { margin-top: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .5);
+    background: rgba(125, 211, 252, .06); color: var(--sky); font-size: 12px; font-weight: 600; }
+  .respin:disabled { opacity: .28; }
+  .estrazione + button.main { margin-top: 12px; }
+
+  /* Lista giocatori sorteggiati */
+  .draw { margin-top: 16px; }
+  .draw h2 { font: 800 italic 22px/1.1 var(--display); text-transform: uppercase; margin-bottom: 10px; }
+  .draw h2 span { color: var(--gold); }
+  .player { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; margin-bottom: 7px; text-align: left;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--surf2); color: var(--text); font-size: 15px; font-weight: 600;
+    transition: transform .08s, border-color .2s; }
+  .player:active { transform: scale(.98); border-color: var(--gold); }
+  .player:disabled { opacity: .3; filter: grayscale(1); }
+  .badge { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    font: 800 italic 16px var(--display); color: #fff; }
+  .badge.P { background: var(--P); } .badge.D { background: var(--D); } .badge.C { background: var(--C); } .badge.A { background: var(--A); }
+  /* Nome (ed eventuale "TOP 11"): se manca spazio il nome va a capo e "TOP 11" scende sotto il nome */
+  .player .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .player .nm.stretto { min-width: 0; overflow: hidden; } /* ultima spiaggia, telefoni minuscoli: vedi adattaNomi() */
+  .player .vals { margin-left: auto; display: flex; gap: 12px; align-items: baseline; }
+  .player .mv { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .player .fm { font: 800 italic 20px var(--display); color: var(--gold); }
+  .player small.lbl { font: 600 10px var(--body); color: var(--muted); font-style: normal; }
+  /* MV che conta per il modificatore difesa (portieri e difensori, con difesa a 4 o a 5): bianca, spessa come le altre */
+  .player .mv.mvmod, .player .mv.mvmod small.lbl { color: var(--text); }
+  /* "MOD - MV 6.42" e FM non vanno mai a capo e non si stringono: è il nome ad adattarsi */
+  .player .mv, .player .fm { white-space: nowrap; }
+  .player .vals { flex-shrink: 0; }
+
+  /* Scelta del modulo */
+  .moduli { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .modulo { padding: 8px 7px 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+    transition: transform .08s, border-color .2s; }
+  .modulo:active { transform: scale(.97); border-color: var(--gold); }
+  .modulo.gira b { opacity: .5; }
+  .modulo.fermo { animation: lampoCarta .5s; }
+  @keyframes lampoCarta { from { border-color: var(--gold); background: rgba(247, 201, 72, .25); } }
+  .mini { position: relative; aspect-ratio: 3/4; border-radius: 10px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, .12);
+    background: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, .14), transparent 60%),
+      repeating-linear-gradient(180deg, var(--erba1) 0 12.5%, var(--erba2) 12.5% 25%); }
+  .mini span { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  .mini span.P { background: var(--P); } .mini span.D { background: var(--D); } .mini span.C { background: var(--C); } .mini span.A { background: var(--A); }
+  .modulo b { font: 800 italic 24px var(--display); letter-spacing: .5px; }
+  .modulo .extra { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .mini .bonus5 { position: absolute; bottom: 5px; right: 5px; padding: 2px 6px; border-radius: 7px; background: var(--gold);
+    color: #1c1405; font: 800 italic 15px/1 var(--display); box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+
+  /* Fine partita e classifica */
+  .big { font: 800 italic 64px/1 var(--display); text-align: center; margin: 6px 0 4px;
+    background: linear-gradient(180deg, #fff3c4, var(--gold) 55%, var(--gold2)); -webkit-background-clip: text; background-clip: text;
+    color: transparent; filter: drop-shadow(0 0 18px rgba(247, 201, 72, .3)); }
+  .breakdown { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .gol { display: flex; justify-content: center; gap: 8px; margin: 4px 0 6px; font-size: 24px; line-height: 1; }
+  .gol .vuoto { width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, .25); border-radius: 50%; }
+  .gol-label { text-align: center; font: 800 italic 22px var(--display); text-transform: uppercase; margin-bottom: 2px; }
+  .gol-label.super { font-size: 28px; color: var(--gold); animation: pulsa 1s ease-in-out 2; text-shadow: 0 0 16px rgba(247, 201, 72, .5); }
+  @keyframes pulsa { 50% { transform: scale(1.12); } }
+  .gol-manca { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .rank { list-style: none; margin-top: 14px; }
+  .rank li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 5px; border-radius: 12px;
+    border: 1px solid transparent; background: rgba(7, 11, 22, .45); font-size: 15px; font-weight: 600; }
+  .rank li.questa { border-color: var(--gold); background: rgba(247, 201, 72, .12);
+    box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(247, 201, 72, .3); }
+  .rank .pos { width: 30px; flex-shrink: 0; font: 800 italic 18px var(--display); color: var(--muted); }
+  .rank li:nth-child(1) .pos { color: #ffd54a; } .rank li:nth-child(2) .pos { color: #d7dde8; } .rank li:nth-child(3) .pos { color: #e3a06b; }
+  .rank .mod { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .rank .pt { margin-left: auto; font: 800 italic 19px var(--display); color: var(--gold); white-space: nowrap; }
+  .rank .golmini { font: 600 11px var(--body); color: var(--muted); margin-right: 6px; }
+  .rank .vedi { width: 52px; margin-left: 8px; padding: 3px 0; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .5);
+    background: rgba(125, 211, 252, .06); color: var(--sky); font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .rank span.vedi { border-color: transparent; background: none; } /* spazio vuoto per allineare i punteggi */
+  .me { margin-top: 12px; text-align: center; font-size: 15px; font-weight: 600; }
+  .pillole { display: flex; justify-content: center; gap: 10px; }
+  .pillole button.pill { margin: 10px 0 2px; }
+  .condividi { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 16px; background: rgba(4, 7, 14, .93); }
+  .condividi img { max-width: 100%; max-height: 62vh; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .7); margin-bottom: 6px; }
+  .condividi .main, .condividi .link { max-width: 340px; text-align: center; text-decoration: none; display: block; box-sizing: border-box; }
+  .condividi a.main { width: 100%; margin-top: 14px; padding: 15px; border-radius: 16px; color: #1c1405;
+    font: 800 italic 22px/1 var(--display); text-transform: uppercase; letter-spacing: .8px;
+    background: linear-gradient(180deg, #ffe07a 0%, var(--gold) 45%, var(--gold2) 100%); }
+  .condividi a.link { width: 100%; margin-top: 10px; padding: 10px; color: var(--sky); font-size: 15px; font-weight: 600; }
+  button.pill { display: block; margin: 10px auto 2px; padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .5);
+    background: rgba(125, 211, 252, .1); color: var(--sky); font-size: 15px; font-weight: 700; }
+  .rank .chi { min-width: 0; overflow-wrap: anywhere; }
+  .rank .chi .mod { display: inline-block; margin-left: 6px; white-space: nowrap; }
+  .me.altro { margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.5; }
+  .me.altro b { color: var(--gold); }
+  .sez { margin: 22px 0 -4px; font: 800 italic 20px var(--display); text-transform: uppercase; letter-spacing: .4px; }
+  .permod .modtag { width: 44px; flex-shrink: 0; font: 800 italic 16px var(--display); color: var(--sky); }
+  .permod li.vuoto { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .permod .tu { display: block; font-size: 10px; font-weight: 500; color: var(--muted); }
+  #rosaView .pitch { margin: 12px 0 8px; }
+
+  /* Gara del giorno e della settimana */
+  .sotto .garatag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(247, 201, 72, .55);
+    color: var(--gold); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  /* riquadro sotto i moduli: tentativi di oggi e posizione */
+  .gara { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 12px 14px; border-radius: 16px;
+    text-align: left; color: var(--text); border: 1px solid rgba(247, 201, 72, .55);
+    background: linear-gradient(180deg, rgba(247, 201, 72, .13), rgba(247, 201, 72, .05)); box-shadow: 0 0 18px rgba(247, 201, 72, .12); }
+  .gara .tit { font: 800 italic 21px/1 var(--display); text-transform: uppercase; letter-spacing: .4px; }
+  .gara .riga { margin-top: 5px; font-size: 12.5px; font-weight: 500; color: #cfd8e6; line-height: 1.4; }
+  .gara .riga b { color: #6ee7b7; }
+  .gara .freccia { margin-left: auto; font: 800 26px var(--display); color: var(--gold); }
+  /* pallini dei tentativi: pieni quelli già giocati */
+  .pallini { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: 2px; }
+  .pallini i { width: 11px; height: 11px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px rgba(247, 201, 72, .6); }
+  .pallini i.no { background: none; box-shadow: none; border: 1.5px solid rgba(255, 255, 255, .35); }
+  /* linguette "Di oggi" / "Di sempre" */
+  .schede { display: flex; gap: 4px; padding: 4px; margin: 6px 0 12px; border-radius: 14px; background: #05080f; border: 1px solid var(--line); }
+  .schede button { flex: 1; padding: 10px 0 9px; border: 0; border-radius: 10px; background: none; color: var(--muted);
+    font: 800 italic 19px/1 var(--display); text-transform: uppercase; letter-spacing: .5px; }
+  .schede button.on { color: #1c1405; background: linear-gradient(180deg, #ffe07a 0%, var(--gold) 45%, var(--gold2) 100%);
+    box-shadow: 0 6px 16px rgba(247, 201, 72, .25); }
+  /* tempo che manca alla fine della settimana */
+  .timer { padding: 10px 12px 12px; border-radius: 16px; text-align: center; background: #05080f;
+    border: 1px solid rgba(247, 201, 72, .4); box-shadow: inset 0 0 26px rgba(247, 201, 72, .08); }
+  .timer small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .timer .cifre { display: flex; justify-content: center; gap: 8px; margin-top: 7px; }
+  .timer .cifre div { min-width: 66px; padding: 6px 0 5px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+  .timer .cifre b { display: block; font: 800 italic 36px/1 var(--display); color: var(--gold); text-shadow: 0 0 14px rgba(247, 201, 72, .4); }
+  .timer .cifre span { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); }
+  .sez + .timer { margin-top: 14px; }
+  /* le regole della gara, sempre in vista */
+  .regole3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .regole3 div { padding: 9px 5px 8px; border-radius: 12px; text-align: center; background: rgba(125, 211, 252, .07);
+    border: 1px solid rgba(125, 211, 252, .28); font-size: 11px; font-weight: 500; line-height: 1.3; color: #cfd8e6; }
+  .regole3 b { display: block; font: 800 italic 21px/1 var(--display); text-transform: uppercase; color: #fff; margin-bottom: 4px; }
+  .scala { margin-top: 8px; text-align: center; font: 700 italic 13px var(--display); letter-spacing: .2px; color: var(--muted); }
+  .scala b { color: #6ee7b7; }
+  .scorsa { margin-bottom: 10px; padding: 9px 12px; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 600;
+    background: rgba(247, 201, 72, .1); border: 1px solid rgba(247, 201, 72, .45); }
+  .scorsa b { color: var(--gold); }
+  /* righe della gara: modulo sotto il nome, punti del giorno in verde, totale della settimana */
+  .rank li[data-id] { cursor: pointer; }
+  /* classifica di oggi: non c'è posto per il tasto "Rosa" su ogni riga, quindi lo dice una scritta sopra la lista */
+  .card p.tocca-riga { margin: 2px 0 6px; text-align: center; font-size: 12px; color: var(--sky); }
+  /* legenda di una riga dei badge accanto ai nomi */
+  .card p.legenda-badge { margin: 0 0 10px; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .legenda-badge .vinte { margin: 0 3px 0 0; font-size: 11px; vertical-align: 0; }
+  .rank .chi small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .rank .chi small.su { color: #6ee7b7; font-weight: 700; }
+  .rank .gp { min-width: 46px; margin-left: 10px; padding: 3px 0 2px; text-align: center; border-radius: 999px; flex-shrink: 0;
+    background: rgba(52, 211, 153, .14); border: 1px solid rgba(52, 211, 153, .6); color: #6ee7b7; font: 800 italic 17px/1.2 var(--display); }
+  .rank .gp.zero { background: none; border-color: var(--line); color: var(--muted); }
+  .rank .tot { margin-left: auto; font: 800 italic 22px var(--display); color: #6ee7b7; white-space: nowrap; }
+  .rank .tot small { font: 600 11px var(--body); color: var(--muted); margin-left: 3px; }
+  /* badge "settimane vinte" accanto al nome */
+  .vinte { display: inline-block; margin-left: 6px; padding: 1px 7px 0 5px; border-radius: 999px; font: 800 italic 13px/1.45 var(--display);
+    color: #fff; background: linear-gradient(180deg, #c26bff, #8b2cf5); box-shadow: 0 0 10px rgba(168, 85, 247, .75);
+    vertical-align: 1px; white-space: nowrap; }
+  /* badge "giornate vinte": uguale ma azzurro */
+  .vinte.giornate { color: #04202b; background: linear-gradient(180deg, #7fe7ff, #1fb6e8); box-shadow: 0 0 10px rgba(31, 182, 232, .7); }
+  /* a fine partita: com'è andata nella gara di oggi */
+  .esito { margin: 12px 0 4px; padding: 12px 12px 11px; border-radius: 16px; text-align: center;
+    background: linear-gradient(180deg, rgba(52, 211, 153, .16), rgba(52, 211, 153, .05)); border: 1px solid rgba(52, 211, 153, .55); }
+  .esito small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .esito b { display: block; margin-top: 4px; font: 800 italic 32px/1 var(--display); text-transform: uppercase; color: #fff; }
+  .esito b span { color: #6ee7b7; text-shadow: 0 0 14px rgba(52, 211, 153, .5); }
+  .esito em { display: block; margin-top: 5px; font-style: normal; font-size: 12.5px; color: #cfd8e6; }
+  .esito.spenta { background: rgba(7, 11, 22, .45); border-color: var(--line); }
+  .esito.spenta b { font-size: 24px; color: var(--muted); }
+
+  /* Sfida a un amico */
+  .nuovo { display: inline-block; margin-left: 8px; padding: 1px 7px 0; border-radius: 999px; background: var(--pink); color: #fff;
+    font: 800 italic 12px/1.5 var(--display); letter-spacing: 1px; vertical-align: 3px; }
+  button.sec { display: block; width: 100%; margin-top: 12px; padding: 13px; border-radius: 16px; border: 1px solid rgba(125, 211, 252, .6);
+    background: rgba(125, 211, 252, .1); color: #bfe9ff; font: 800 italic 21px var(--display); text-transform: uppercase; letter-spacing: .5px; }
+  button.sec small { display: block; margin-top: 3px; font: 600 12.5px var(--body); text-transform: none; letter-spacing: 0; color: #cfd8e6; }
+  .sotto .garatag.sfidatag { border-color: rgba(125, 211, 252, .6); color: var(--sky); }
+  /* durante la partita: questa partita vale per la sfida */
+  .barra { margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(125, 211, 252, .5); background: rgba(125, 211, 252, .1);
+    font-size: 13.5px; font-weight: 600; color: #dff3ff; text-align: center; }
+  .barra b, b.oro { color: var(--gold); }
+  /* pagina delle sfide */
+  .oppure { margin: 14px 0 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--muted); }
+  button.codice { display: block; width: 100%; margin-top: 8px; padding: 12px 12px 10px; border-radius: 16px; text-align: center; color: var(--text);
+    border: 1.5px dashed rgba(247, 201, 72, .6); background: rgba(247, 201, 72, .07); }
+  .codice small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .codice b { display: block; margin-top: 2px; font: 800 italic 40px/1 var(--display); letter-spacing: 3px; color: var(--gold); overflow-wrap: anywhere; }
+  .codice em { display: block; margin-top: 4px; font-style: normal; font-size: 12px; color: #cfd8e6; }
+  .campo { display: flex; gap: 8px; margin-top: 8px; }
+  .campo input { flex: 1; width: auto; min-width: 0; padding: 12px 14px; text-transform: uppercase; }
+  .campo input::placeholder { text-transform: none; }
+  .campo button.main { flex: 0 0 100px; width: auto; margin: 0; padding: 12px; font-size: 19px; }
+  .lista { margin-top: 12px; }
+  .lista > div { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 5px; border-radius: 12px; background: rgba(7, 11, 22, .45);
+    font-size: 14px; font-weight: 600; }
+  .lista > div > span { margin-left: auto; font: 800 italic 17px var(--display); color: var(--gold); white-space: nowrap; }
+  .lista em { font-style: normal; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .lista .vuota { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .lista button { padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .5); background: rgba(125, 211, 252, .06);
+    color: var(--sky); font: 600 12px var(--body); }
+  .card p.fatto { margin: 12px 0 0; text-align: center; font-size: 13.5px; font-weight: 600; color: #cfd8e6; }
+  button.link.rosso { color: var(--rose); }
+  /* i due punteggi a confronto */
+  .duello { display: flex; align-items: stretch; gap: 8px; margin-top: 10px; }
+  .duello > div { flex: 1; min-width: 0; padding: 9px 6px 8px; border-radius: 14px; text-align: center; background: rgba(7, 11, 22, .5); border: 1px solid var(--line); }
+  .duello .io { border-color: rgba(52, 211, 153, .6); background: rgba(52, 211, 153, .1); }
+  .duello small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .duello b { display: block; margin-top: 2px; font: 800 italic 30px/1 var(--display); color: var(--gold); }
+  .duello em { display: block; margin-top: 3px; font-style: normal; font-size: 11.5px; color: #cfd8e6; }
+  .duello .vs { flex: 0 0 30px; border: 0; background: none; display: flex; align-items: center; justify-content: center;
+    font: 800 italic 18px var(--display); color: var(--muted); padding: 0; }
+  .risultato { margin-top: 12px; text-align: center; font: 800 italic 28px/1.05 var(--display); text-transform: uppercase; color: var(--muted); }
+  .risultato.vinta { color: #6ee7b7; text-shadow: 0 0 14px rgba(52, 211, 153, .5); }
+  .risultato.persa { color: var(--rose); }
+  .risultato.pari { color: var(--gold); }
+  .card p.sottorisultato { margin: 6px 0 0; text-align: center; font-size: 13px; color: #cfd8e6; }
+  .conto { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 600; color: #cfd8e6; }
+  .conto b { font: 800 italic 17px var(--display); color: var(--gold); }
+  /* riquadri della sfida: a fine partita, sopra il benvenuto di chi arriva da un link, e gli avvisi sopra la pagina */
+  .sfidacard { border-color: rgba(125, 211, 252, .55); box-shadow: 0 0 22px rgba(125, 211, 252, .16); }
+  #sfidaFine { margin-top: 12px; padding: 14px 12px 12px; }
+  #sfidaFine h2 { font-size: 23px; margin: 0; }
+  #sfidaInvito p { margin-bottom: 0; }
+  .velo { position: fixed; inset: 0; z-index: 44; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 7, 14, .9); }
+  .velo .card { width: 100%; max-width: 398px; margin: 0; max-height: 92vh; overflow: auto; }
+  .velo .risultato { margin-top: 0; }
+  .toast-errore.nota { border-color: rgba(52, 211, 153, .6); background: #0f2e25; color: #d6ffef; }
+
+  /* Feste */
+  .coriandolo { position: fixed; top: -12px; z-index: 32; width: 8px; height: 12px; border-radius: 2px; pointer-events: none;
+    animation: cade linear forwards; }
+  @keyframes cade { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
+  .leggenda { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 16px; text-align: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #5c4611, #1a1408 40%, var(--bg) 75%); animation: flash .7s ease-out; }
+  @keyframes flash { from { background: #fff; } }
+  .leggenda .corona { font-size: 96px; animation: entra 1s cubic-bezier(.2, 1.6, .4, 1) .4s both; }
+  .leggenda h1 { font-size: 46px; line-height: 1; color: var(--gold); text-shadow: 0 0 18px var(--gold), 0 0 40px #e76f51;
+    animation: entra 1s cubic-bezier(.2, 1.6, .4, 1) .8s both, bagliore 1.2s ease-in-out 1.8s infinite alternate; }
+  .leggenda p { margin-top: 12px; font-size: 16px; animation: compare .8s 1.6s both; }
+  .leggenda small { margin-top: 28px; font-size: 12px; opacity: .6; animation: compare .8s 3s both; }
+  @keyframes entra { from { transform: scale(0) rotate(-25deg); opacity: 0; } }
+  @keyframes compare { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes bagliore { to { text-shadow: 0 0 28px var(--gold), 0 0 70px #e76f51; } }
+  .trema { animation: trema .45s linear 4; }
+  @keyframes trema { 20% { transform: translate(-9px, 6px) rotate(-1deg); } 40% { transform: translate(8px, -7px) rotate(1deg); }
+    60% { transform: translate(-7px, -8px); } 80% { transform: translate(7px, 8px) rotate(-1deg); } }
+  .scheggia { position: fixed; left: 50%; top: 42%; z-index: 31; font-size: 24px; pointer-events: none;
+    animation: esplodi 1.7s cubic-bezier(.1, .8, .3, 1) forwards; }
+  @keyframes esplodi { from { transform: translate(-50%, -50%) scale(.2); opacity: 1; }
+    to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1.3); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .trema, .gioc.nuova, .gioc.nuova.top11 .fig-maglia, .player.top11::after { animation: none !important; } }
+
+  .toast-errore { position: fixed; left: 16px; right: 16px; max-width: 398px; margin: 0 auto; z-index: 40; padding: 12px 14px;
+    border-radius: 14px; border: 1px solid rgba(251, 113, 133, .6); background: #3a1320; color: #ffd0d7; font-size: 14px;
+    font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, .6); animation: toast .25s ease-out; }
+  @keyframes toast { from { opacity: 0; transform: translateY(8px); } }
+  .error { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(251, 113, 133, .4);
+    background: rgba(251, 113, 133, .12); color: #ffd0d7; font-size: 14px; }
+  .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 18px; }

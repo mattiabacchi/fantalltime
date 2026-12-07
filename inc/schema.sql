@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS statistiche (
 -- nel database si salva solo l'hash di quel cookie.
 -- dispositivo_hash = hash di un secondo cookie che resta anche cambiando nome utente: serve solo a contare
 -- i dispositivi diversi nelle statistiche d'uso (NULL = utente mai più tornato da quando esiste il codice).
+-- campo = superficie del campo scelta dal giocatore (stadium, arena, futsal, beach): la vede solo lui, su ogni campo del gioco.
 -- da_sfida = 1 se si è registrato arrivando dal link di una sfida (statistica in admin: quanti nuovi porta la sfida).
 CREATE TABLE IF NOT EXISTS utenti (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -50,6 +51,7 @@ CREATE TABLE IF NOT EXISTS utenti (
   token_hash CHAR(64) NOT NULL,
   dispositivo_hash CHAR(64) NULL,
   da_sfida TINYINT(1) NOT NULL DEFAULT 0,
+  campo VARCHAR(10) NOT NULL DEFAULT 'stadium',
   creato_il DATETIME NOT NULL,
   UNIQUE KEY uq_nome (nome),
   UNIQUE KEY uq_token_hash (token_hash),
